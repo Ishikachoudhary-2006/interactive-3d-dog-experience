@@ -66,7 +66,7 @@ const Dog = () => {
         groundColor="#555555"
         intensity={1}
       />
-
+      
       <OrbitControls
         makeDefault
         enablePan={false}
