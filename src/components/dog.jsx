@@ -8,7 +8,6 @@ import {
   OrbitControls,
   useTexture
 } from '@react-three/drei'
-import { normalMap } from 'three/tsl'
 
 const Dog = () => {
 
@@ -23,6 +22,10 @@ const Dog = () => {
     group
   )
 
+  const textures = useTexture({
+    normalMap: 'dog_normals.jpg'
+  })
+
   useEffect(() => {
     const animation = actions['Take 001']
 
@@ -31,16 +34,21 @@ const Dog = () => {
       animation.play()
     }
   }, [actions])
-   
-  const textures = useTexture ({
-    normalMap:"/dog_normals.jpg"
 
-  })
- 
-  
+  useEffect(() => {
+    scene.traverse((child) => {
+      if (child.isMesh) {
+        child.material.normalMap = textures.normalMap
+        child.material.needsUpdate = true
+
+        console.log(child.name, child.material)
+      }
+    })
+  }, [scene, textures])
+
   return (
     <>
-      <group ref={group}> 
+      <group ref={group}>
         <Center>
           <primitive
             object={scene}
@@ -66,7 +74,7 @@ const Dog = () => {
         groundColor="#555555"
         intensity={1}
       />
-      
+
       <OrbitControls
         makeDefault
         enablePan={false}
