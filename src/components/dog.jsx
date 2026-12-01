@@ -10,6 +10,7 @@ import {
 } from '@react-three/drei'
 
 const Dog = () => {
+  
 
   const group = useRef()
 
