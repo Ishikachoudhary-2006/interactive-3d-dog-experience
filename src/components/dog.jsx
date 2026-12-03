@@ -121,6 +121,11 @@ const Dog = () => {
         makeDefault
         enablePan={false}
       />
+      addded  A MAT <CAP>
+        {
+          ITEM = 20
+        }
+      </CAP>
 
     </>
   )
