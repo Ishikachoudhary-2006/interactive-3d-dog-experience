@@ -19,34 +19,40 @@ const Dog = () => {
   // Get the Three.js renderer
   const { gl } = useThree()
 
-  // Set how the 3D model colors appear
+  // Set renderer settings
   useEffect(() => {
     gl.toneMapping = THREE.ReinhardToneMapping
     gl.outputColorSpace = THREE.SRGBColorSpace
   }, [gl])
 
-  // Load the dog 3D model
+  // Load the dog model
   const { scene, animations } = useGLTF(
     '/models/dog.drc.glb'
   )
 
-  // Connect the dog animations
+  // Load dog animations
   const { actions } = useAnimations(
     animations,
     group
   )
 
-  // Load the normal map and MatCap image
-  const textures = useTexture({
-    normalMap: '/dog_normals.jpg',
-    sampleMatCap: '/matcap/mat-2.png'
+  // Load textures and set their properties
+  const [normalMap, sampleMatCap] = useTexture([
+    '/dog_normals.jpg',
+    '/matcap/mat-2.png'
+  ]).map(texture => {
+    texture.flipY = false
+    texture.colorSpace = THREE.SRGBColorSpace
+    return texture
   })
 
-  // Set the MatCap color and normal map direction
-  textures.sampleMatCap.colorSpace = THREE.SRGBColorSpace
-  textures.normalMap.flipY = false
+  // Create MatCap material only once
+  const dogMaterial = new THREE.MeshMatcapMaterial({
+    normalMap: normalMap,
+    matcap: sampleMatCap
+  })
 
-  // Play the dog animation
+  // Play dog animation
   useEffect(() => {
     const animation = actions['Take 001']
 
@@ -56,38 +62,23 @@ const Dog = () => {
     }
   }, [actions])
 
-  // Apply MatCap and normal map to the dog
+  // Apply the same material to selected dog parts
   useEffect(() => {
 
-    // Check every part of the dog model
     scene.traverse((child) => {
 
-      // Check if the part is a 3D mesh
-      if (child.isMesh) {
-
-        // Give that part the MatCap material
-        child.material = new THREE.MeshMatcapMaterial({
-          matcap: textures.sampleMatCap,
-          normalMap: textures.normalMap,
-          normalScale: new THREE.Vector2(1, 1)
-        })
-
-        // Update the material
-        child.material.needsUpdate = true
-
-        console.log('MatCap Applied:', child.name)
+      if (child.name.includes('DOG')) {
+        child.material = dogMaterial
       }
 
     })
 
-  }, [scene, textures])
+  }, [scene, dogMaterial])
 
   return (
     <>
-      {/* Main group containing the dog */}
       <group ref={group}>
 
-        {/* Put the dog in the center */}
         <Center>
           <primitive
             object={scene}
@@ -97,7 +88,7 @@ const Dog = () => {
 
       </group>
 
-      {/* Add lights to the scene */}
+      {/* Lighting */}
       <ambientLight intensity={1.5} />
 
       <directionalLight
@@ -116,16 +107,11 @@ const Dog = () => {
         intensity={1}
       />
 
-      {/* Allow the user to rotate the dog */}
+      {/* Dog rotation controls */}
       <OrbitControls
         makeDefault
         enablePan={false}
       />
-      addded  A MAT <CAP>
-        {
-          ITEM = 20
-        }
-      </CAP>
 
     </>
   )
