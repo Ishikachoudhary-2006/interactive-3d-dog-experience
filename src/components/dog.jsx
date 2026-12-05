@@ -37,19 +37,36 @@ const Dog = () => {
   )
 
   // Load textures and set their properties
-  const [normalMap, sampleMatCap] = useTexture([
+  const [normalMap, sampleMatCap, branchMap, branchNormalMap] = useTexture([
     '/dog_normals.jpg',
-    '/matcap/mat-2.png'
-  ]).map(texture => {
-    texture.flipY = false
-    texture.colorSpace = THREE.SRGBColorSpace
-    return texture
-  })
+    '/matcap/mat-2.png',
+    '/models/branches_diffuse.jpeg',
+    '/models/branches_normals.jpeg'
+  ])
 
-  // Create MatCap material only once
+  // Set texture properties
+  normalMap.flipY = false
+  normalMap.colorSpace = THREE.NoColorSpace
+
+  sampleMatCap.flipY = false
+  sampleMatCap.colorSpace = THREE.SRGBColorSpace
+
+  branchMap.flipY = false
+  branchMap.colorSpace = THREE.SRGBColorSpace
+
+  branchNormalMap.flipY = false
+  branchNormalMap.colorSpace = THREE.NoColorSpace
+
+  // Create MatCap material
   const dogMaterial = new THREE.MeshMatcapMaterial({
     normalMap: normalMap,
     matcap: sampleMatCap
+  })
+
+  // Create branch material
+  const branchMaterial = new THREE.MeshStandardMaterial({
+    map: branchMap,
+    normalMap: branchNormalMap
   })
 
   // Play dog animation
@@ -62,18 +79,32 @@ const Dog = () => {
     }
   }, [actions])
 
-  // Apply the same material to selected dog parts
+  // Apply materials to selected dog parts
   useEffect(() => {
 
     scene.traverse((child) => {
 
-      if (child.name.includes('DOG')) {
-        child.material = dogMaterial
+      if (child.isMesh) {
+
+        console.log('Mesh name:', child.name)
+
+        if (child.name.includes('DOG')) {
+          child.material = dogMaterial
+        }
+
+        if (
+          child.name.toLowerCase().includes('branch') ||
+          child.name.toLowerCase().includes('petal') ||
+          child.name.toLowerCase().includes('leaf')
+        ) {
+          child.material = branchMaterial
+        }
+
       }
 
     })
 
-  }, [scene, dogMaterial])
+  }, [scene, dogMaterial, branchMaterial])
 
   return (
     <>
