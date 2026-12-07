@@ -143,15 +143,9 @@ const Dog = () => {
         makeDefault
         enablePan={false}
       />
-
+  
     </>
   )
 }
 
 export default Dog
-{
-  yes hehe 
-  {
-    ipbg
-  }
-}
