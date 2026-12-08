@@ -148,4 +148,7 @@ const Dog = () => {
   )
 }
 
+{
+  hehehehe=5
+}
 export default Dog
