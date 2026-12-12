@@ -13,30 +13,28 @@ import {
 
 const Dog = () => {
 
-  // Create a reference for the dog
   const group = useRef()
 
-  // Get the Three.js renderer
   const { gl } = useThree()
 
-  // Set renderer settings
+  // Renderer settings
   useEffect(() => {
-    gl.toneMapping = THREE.ReinhardToneMapping
+    gl.toneMapping = THREE.NoToneMapping
     gl.outputColorSpace = THREE.SRGBColorSpace
   }, [gl])
 
-  // Load the dog model
+  // Load dog model
   const { scene, animations } = useGLTF(
     '/models/dog.drc.glb'
   )
 
-  // Load dog animations
+  // Load animations
   const { actions } = useAnimations(
     animations,
     group
   )
 
-  // Load textures and set their properties
+  // Load textures
   const [normalMap, sampleMatCap, branchMap, branchNormalMap] = useTexture([
     '/dog_normals.jpg',
     '/matcap/mat-2.png',
@@ -44,7 +42,7 @@ const Dog = () => {
     '/models/branches_normals.jpeg'
   ])
 
-  // Set texture properties
+  // Texture settings
   normalMap.flipY = false
   normalMap.colorSpace = THREE.NoColorSpace
 
@@ -57,29 +55,34 @@ const Dog = () => {
   branchNormalMap.flipY = false
   branchNormalMap.colorSpace = THREE.NoColorSpace
 
-  // Create MatCap material
+  // Dog material
   const dogMaterial = new THREE.MeshMatcapMaterial({
     normalMap: normalMap,
     matcap: sampleMatCap
   })
 
-  // Create branch material
+  // Branch material
   const branchMaterial = new THREE.MeshStandardMaterial({
     map: branchMap,
     normalMap: branchNormalMap
   })
 
-  // Play dog animation
+  // Play animation
   useEffect(() => {
+
+    console.log('Available animations:', Object.keys(actions))
+
     const animation = actions['Take 001']
 
     if (animation) {
       animation.reset()
+      animation.setLoop(THREE.LoopRepeat)
       animation.play()
     }
+
   }, [actions])
 
-  // Apply materials to selected dog parts
+  // Apply materials
   useEffect(() => {
 
     scene.traverse((child) => {
@@ -108,12 +111,13 @@ const Dog = () => {
 
   return (
     <>
+
       <group ref={group}>
 
         <Center>
           <primitive
             object={scene}
-            scale={2}
+            scale={1.2}
           />
         </Center>
 
@@ -138,17 +142,18 @@ const Dog = () => {
         intensity={1}
       />
 
-      {/* Dog rotation controls */}
+      {/* Rotation controls */}
       <OrbitControls
         makeDefault
         enablePan={false}
+        enableDamping
+        dampingFactor={0.05}
       />
-  
+
     </>
   )
 }
 
-{
-  hehehehe=5
-}
 export default Dog
+
+useGLTF.preload('/models/dog.drc.glb')
