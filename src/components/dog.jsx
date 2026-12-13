@@ -57,6 +57,7 @@ const Dog = () => {
 
   // Dog material
   const dogMaterial = new THREE.MeshMatcapMaterial({
+    color: new THREE.Color(1.35, 1.35, 1.35),
     normalMap: normalMap,
     matcap: sampleMatCap
   })
@@ -117,29 +118,29 @@ const Dog = () => {
         <Center>
           <primitive
             object={scene}
-            scale={1.2}
+            scale={2.4}
           />
         </Center>
 
       </group>
 
       {/* Lighting */}
-      <ambientLight intensity={1.5} />
+      <ambientLight intensity={2} />
 
       <directionalLight
         position={[5, 5, 5]}
-        intensity={3}
+        intensity={4}
       />
 
       <directionalLight
         position={[-5, 3, 5]}
-        intensity={2}
+        intensity={3}
       />
 
       <hemisphereLight
         color="#ffffff"
         groundColor="#555555"
-        intensity={1}
+        intensity={1.5}
       />
 
       {/* Rotation controls */}
