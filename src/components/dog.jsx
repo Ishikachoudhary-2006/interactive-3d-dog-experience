@@ -154,6 +154,10 @@ const Dog = () => {
     </>
   )
 }
+{
+  cameraposition =0 , <a href="
+  light"></a>
+}
 
 export default Dog
 
